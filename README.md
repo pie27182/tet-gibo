@@ -65,7 +65,7 @@ in the same chain. In place of the second line it has
 
     deed 1798783924 buy PF0HT10004D003 1
 
-The words are for [naegong], which knows what they are worth. The judge seals it without an end.
+The words, up to 2,000 bytes, are for [naegong], which knows what they are worth. The judge seals it without an end.
 
 ## A gold block
 
