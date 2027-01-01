@@ -1,0 +1,18 @@
+[build-system]
+requires = ["flit_core >= 3.4"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "tet-gibo"
+version = "1"
+description = "Games of Hangame Tetris, written down and signed"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">= 3.10"
+dependencies = ["tet-mino @ git+https://github.com/pie27182/tet-mino"]
+
+[project.scripts]
+gibo = "gibo.__main__:main"
+
+[tool.flit.module]
+name = "gibo"
