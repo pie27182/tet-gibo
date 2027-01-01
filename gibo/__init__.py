@@ -69,15 +69,18 @@ class Seat:
     key: str
     prev: str                               # the player's record before this one; "-": the first
     name: str
-    sign: str = ""
-    # how it ended
+    sign: str = ""                          # "": the player has not signed
+    # how it ended, as its client counted
     place: int = 0
     ms: int = 0
     lines: int = 0
     sent: int = 0
+    speed: int = 0                          # lines, and lines sent, in 1000 minutes
+    attack: int = 0
     combo: int = 0
     score: int = 0                          # points, star blocks or percent
-    how: str = "stay"                       # or "left"; "cube": it stayed, and won one of those
+    cube: int = 0                           # 1: it won a Happy Cube
+    how: str = "stay"                       # or "left"
     moves: str = "-"                        # not written down
 
 
@@ -96,7 +99,7 @@ class Record:
     id: str = ""                            # the hash of what the players sign
 
     def opening(self):
-        """What the players sign before they play."""
+        """What the players sign."""
         what = (f"deed {self.time} {self.deed}" if self.mode == "deed" else
                 f"game {self.mode} {self.time} {self.host}")
         return f"gibo 1\n{what}\njudge {self.judge}\n" + "".join(
@@ -105,8 +108,8 @@ class Record:
     def ending(self):
         """What the judge adds; a deed has nothing but the seal."""
         return "" if self.mode == "deed" or not self.seal else f"end {self.ms}\n" + "".join(
-            [f"out {s.seat} {s.place} {s.ms} {s.lines} {s.sent} {s.combo} {s.score} {s.how} "
-             f"{s.moves}\n" for s in self.seats])
+            [f"out {s.seat} {s.place} {s.ms} {s.lines} {s.sent} {s.speed} {s.attack} "
+             f"{s.combo} {s.score} {s.cube} {s.how} {s.moves}\n" for s in self.seats])
 
     def write(self, seed=""):
         """Puts all that there is of it into its text, and the seal of a judge with this seed."""
@@ -136,15 +139,14 @@ def parse(text):
             elif word == "seat":
                 record.seats.append(Seat(int(rest[0]), int(rest[1]), *rest[2:5]))
             elif word == "sign":
-                seats = seats if record.seats[0].sign else iter(record.seats)
-                next(seats).sign = rest[1]
+                next(seat for seat in record.seats if str(seat.seat) == rest[0]).sign = rest[1]
             elif word == "end":
                 record.ms, seats = int(rest[0]), iter(record.seats)
             elif word == "out":
                 seat = next(seats)
-                seat.place, seat.ms, seat.lines, seat.sent, seat.combo, seat.score = map(
-                    int, rest[1:7])
-                seat.how, seat.moves = rest[7:]
+                (seat.place, seat.ms, seat.lines, seat.sent, seat.speed, seat.attack, seat.combo,
+                 seat.score, seat.cube) = map(int, rest[1:10])
+                seat.how, seat.moves = rest[10:]
             elif word == "seal":
                 record.seal = rest[0]
         proper = record.write() == text and _proper(record)     # there is one way to write it
@@ -168,7 +170,6 @@ def _proper(record):
         and numbers == sorted(set(numbers) & {1, 2, 3, 4, 5, 6})
         and record.host in (0, *numbers) and 0 <= record.ms <= 86400000
         and len({seat.key for seat in seats}) == len(seats)
-        and len({len(seat.sign) for seat in seats}) == 1 and (seats[0].sign or not record.seal)
         and (not record.seal or SIGNATURE.fullmatch(record.seal))
         and all(_proper_seat(seat, record) for seat in seats))
 
@@ -181,16 +182,18 @@ def _proper_seat(seat, record):
         and (not seat.sign or SIGNATURE.fullmatch(seat.sign))
         and (not record.seal or record.mode == "deed" or 1 <= seat.place <= len(record.seats))
         and 0 <= seat.ms <= record.ms and 0 <= seat.score < 10**9
-        and all(0 <= n < 10**5 for n in (seat.lines, seat.sent, seat.combo))
-        and seat.how in ("stay", "left", "cube")
+        and all(0 <= n < 10**7 for n in (seat.lines, seat.sent, seat.combo))
+        and 0 <= seat.speed < 10**10 and 0 <= seat.attack < 10**10
+        and seat.cube in (0, 1) and seat.how in ("stay", "left")
         and (seat.moves == "-" or playable and WORD.fullmatch(seat.moves)))
 
 
 def check(record):
-    """ValueError: the players or the judge have not signed it, or the moves cannot be."""
+    """ValueError: a signature is false, or the moves cannot be. Who has not signed has only the
+    judge's word for it; without that all have to."""
     opening = record.opening()
     for seat in record.seats:
-        if not seat.sign or not signed(seat.key, opening, seat.sign):
+        if not (signed(seat.key, opening, seat.sign) if seat.sign else record.seal):
             raise ValueError(f"{seat.name} has not signed this")
     if record.seal:
         if not signed(record.judge, record.text[:-129], record.seal):
