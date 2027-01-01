@@ -20,7 +20,7 @@ from . import ed25519
 
 SINGLE = ("marathon", "forty", "ultra")
 MODES = ("items", "noitems", "race", "survival", "painting", *SINGLE)
-LONGEST, DEED, NAME = 1 << 16, 400, 24      # bytes of a record, of a deed's words, of a name
+LONGEST, DEED, NAME = 1 << 16, 2000, 24     # bytes of a record, of a deed's words, of a name
 KEY = re.compile("[0-9a-f]{64}")
 SIGNATURE = re.compile("[0-9a-f]{128}")
 WORDS = re.compile("[^\0-\x1f\x7f]+")
