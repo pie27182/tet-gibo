@@ -30,19 +30,24 @@ for text in gibo.split(open("2027-01-01").read()):
     judge <key>                          whose word decides how it ended
     seat 1 0 <key> <prev> mino           seat, team, player, its game before this one, its name
     seat 2 0 <key> - yayaya              "-": its first
-    sign 1 <signature>                   each player signs all lines above the first "sign"
+    sign 1 <signature>                   a player signs all lines above the first "sign"
     sign 2 <signature>
     end 50000                            ms
-    out 1 2 50000 0 0 0 0 stay T0e1...   seat, place, ms, lines, lines sent, combo, points, how, moves
-    out 2 1 50000 0 0 0 0 stay -         "-": moves not written down
+    out 1 2 50000 0 0 0 0 0 0 0 stay T0e1...
+    out 2 1 50000 0 0 0 0 0 0 0 stay -
     seal <signature>                     the judge signs all above, up to this space
+
+After `out` come seat, place, ms, lines, lines sent, both of these in a thousand minutes, combo, points,
+Happy Cubes won, `stay` or `left`, and the moves, "-" when they are not written down. They are what the
+player's client counted.
 
 Whose room it was is 0 if that one sat the game out. Points are what Single Mode gave. In a race they are
 the star blocks that one has cleared, and lines sent are how many there were; in Painting they are percent.
-How: who did not `stay` has `left`, and who won a Happy Cube stayed, too, and has `cube`.
 
-An empty line ends it. The players sign **before** they play: by that they accept the judge, and a loser
-cannot undo the game by not signing. The id of a game is the hash of what the players signed. `prev` is
+An empty line ends it. What the players sign is known as the game begins, and their programs sign it while
+they play. Nobody waits for that: a game counts without a signature, too, and nobody can undo one by not
+signing. Then there is only the judge's word that the player was in it. The id of a game is the hash of
+what there is to sign. `prev` is
 such an id, so every player has a chain of games, and every game ties two to six chains together.
 
 Signatures are Ed25519, hashes the first 32 bytes of SHA-512. There is one way only to write a record, so

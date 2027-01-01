@@ -53,11 +53,23 @@ class Records(unittest.TestCase):
         for old, new in ((" 1798776635", " +1798776635"), (" 50000", " 050000"), ("end ", "end  "),
                          ("player0", "play er"), ("player0", "a\tb"), ("player0", "x" * 25),
                          ("noitems", "no"), ("seat 2", "seat 1"), ("sign 2", "sign 3"),
+                         ("sign 2", "sign 1"),
                          (KEYS[0], KEYS[1]), (KEYS[0], KEYS[0].upper()), ("stay", "went"),
                          ("50000", "5_0000"), (" 2\njudge", " 3\njudge")):
             with self.assertRaisesRegex(ValueError, "not written", msg=new):
                 gibo.parse(text.replace(old, new))
         gibo.parse(text.replace("player0", "안녕하세요"))
+
+    def test_who_has_not_signed(self):
+        record = game()
+        record.seats[0].sign = record.seal = ""
+        with self.assertRaisesRegex(ValueError, "player0 has not signed"):
+            gibo.read(record.write())
+        record.write(SEEDS[JUDGE])
+        self.assertEqual(gibo.read(record.text), record)
+        self.assertEqual(record.id, game().id)
+        with self.assertRaisesRegex(ValueError, "judge has not sealed"):
+            gibo.read(record.text.replace(" stay T0", " left T0").replace(" stay I0", " left I0"))
 
     def test_moves_are_played_again(self):
         with self.assertRaisesRegex(ValueError, "no bag has that piece"):
