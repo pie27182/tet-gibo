@@ -3,6 +3,9 @@
 기보: a game of Hangame Tetris written down and signed, so that nobody has to be believed. A record is
 text. Files of records can be copied, joined with `cat`, searched with `grep`, kept in git.
 
+**Here:** the form of a record, who signed it, and whether it is true. **Not here:** what it brings the players
+([naegong]), and where records are kept and how they get around ([bang]).
+
     gibo key me                          a key for a player or a judge
     gibo check FILE...                   is every record true?
     gibo merge [-t TRUST] FILE...        many files as one, each game once
@@ -84,5 +87,12 @@ small file; [`ots stamp`](https://opentimestamps.org) on it ties the day to Bitc
 | `gibo/__main__.py` | the commands above |
 | `test.py` | `python3 -m unittest` |
 
+**To change the form** think of the records that are there: they have to be read for ever. Something new gets a mode or a
+word of its own, as deeds did.
+
+A part of [tet-pcbang](https://github.com/pie27182/tet-pcbang), which has the map and [the rules for changes][rules].
+
 [mino]: https://github.com/pie27182/tet-mino
 [naegong]: https://github.com/pie27182/tet-naegong
+[bang]: https://github.com/pie27182/tet-bang
+[rules]: https://github.com/pie27182/tet-pcbang/blob/main/CONTRIBUTING.md
